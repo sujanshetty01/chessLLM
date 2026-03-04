@@ -1,5 +1,3 @@
-version: "3.9"
-
 services:
   # ── Frontend (Nginx + React) ──────────────────────────────────────────
   app:
@@ -9,27 +7,22 @@ services:
     container_name: chess-llm-app
     ports:
       - "8080:80"
-    depends_on:
-      - ollama
+    extra_hosts:
+      - "host.docker.internal:host-gateway"  # Linux: lets container reach host Ollama
     restart: unless-stopped
 
-  # ── Ollama (Local LLM server) ─────────────────────────────────────────
-  ollama:
-    image: ollama/ollama:latest
-    container_name: chess-llm-ollama
-    ports:
-      - "11434:11434"
-    volumes:
-      - ollama_data:/root/.ollama   # Persist downloaded models
-    restart: unless-stopped
-    # Uncomment the lines below if you have an NVIDIA GPU:
-    # deploy:
-    #   resources:
-    #     reservations:
-    #       devices:
-    #         - driver: nvidia
-    #           count: all
-    #           capabilities: [gpu]
-
-volumes:
-  ollama_data:
+  # Note: Ollama is running natively on the host at port 11434.
+  # The Nginx proxy routes /api/* → host.docker.internal:11434
+  # To use a dedicated Ollama container instead, uncomment below:
+  #
+  # ollama:
+  #   image: ollama/ollama:latest
+  #   container_name: chess-llm-ollama
+  #   ports:
+  #     - "11434:11434"
+  #   volumes:
+  #     - ollama_data:/root/.ollama
+  #   restart: unless-stopped
+  #
+  # volumes:
+  #   ollama_data:
